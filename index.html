@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MediCare — Hospital Booking System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --teal:       #0d9488;
+    --teal-light: #14b8a6;
+    --teal-pale:  #ccfbf1;
+    --teal-dark:  #0f766e;
+    --navy:       #0f172a;
+    --slate:      #334155;
+    --muted:      #64748b;
+    --border:     #e2e8f0;
+    --bg:         #f8fffe;
+    --white:      #ffffff;
+    --red:        #ef4444;
+    --amber:      #f59e0b;
+    --green:      #10b981;
+    --shadow:     0 4px 32px rgba(13,148,136,.10);
+    --radius:     14px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'DM Sans',sans-serif;
+    background:var(--bg);
+    color:var(--navy);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:#f1f5f9}
+  ::-webkit-scrollbar-thumb{background:var(--teal-light);border-radius:99px}
+
+  /* ─── UTILITIES ─── */
+  .hidden{display:none!important}
+  .flex{display:flex}
+  .items-center{align-items:center}
+  .gap-2{gap:.5rem}
+  .gap-3{gap:.75rem}
+  .gap-4{gap:1rem}
+  .text-teal{color:var(--teal)}
+  .fw-600{font-weight:600}
+
+  /* ─── TOAST ─── */
+  #toast-container{
+    position:fixed;top:1.5rem;right:1.5rem;z-index:9999;
+    display:flex;flex-direction:column;gap:.75rem;
+  }
+  .toast{
+    background:var(--white);border-radius:10px;
+    padding:.85rem 1.25rem;font-size:.9rem;font-weight:500;
+    box-shadow:0 8px 32px rgba(0,0,0,.12);
+    border-left:4px solid var(--teal);
+    display:flex;align-items:center;gap:.6rem;
+    animation:slideIn .3s ease;
+  }
+  .toast.error{border-color:var(--red)}
+  .toast.success{border-color:var(--green)}
+  @keyframes slideIn{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}
+
+  /* ══════════════════════════════════
+     LOGIN PAGE
+  ══════════════════════════════════ */
+  #page-login{
+    min-height:100vh;display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+  .login-left{
+    background:linear-gradient(145deg,var(--teal-dark) 0%,var(--teal) 55%,#2dd4bf 100%);
+    display:flex;flex-direction:column;justify-content:center;
+    padding:4rem;position:relative;overflow:hidden;
+  }
+  .login-left::before{
+    content:'';position:absolute;inset:0;
+    background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .login-left .brand{
+    display:flex;align-items:center;gap:.75rem;margin-bottom:3rem;position:relative;
+  }
+  .login-left .brand svg{filter:drop-shadow(0 2px 8px rgba(0,0,0,.2))}
+  .login-left .brand-name{
+    font-family:'Playfair Display',serif;
+    font-size:1.8rem;font-weight:700;color:var(--white);letter-spacing:-.5px;
+  }
+  .login-left h1{
+    font-family:'Playfair Display',serif;
+    font-size:2.8rem;font-weight:700;color:var(--white);
+    line-height:1.2;margin-bottom:1.25rem;position:relative;
+  }
+  .login-left p{
+    color:rgba(255,255,255,.8);font-size:1.05rem;
+    line-height:1.7;max-width:400px;position:relative;
+  }
+  .login-features{
+    margin-top:2.5rem;display:flex;flex-direction:column;gap:1rem;position:relative;
+  }
+  .login-feature-item{
+    display:flex;align-items:center;gap:.8rem;
+    color:rgba(255,255,255,.9);font-size:.95rem;
+  }
+  .login-feature-item .feat-icon{
+    width:36px;height:36px;background:rgba(255,255,255,.15);
+    border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .login-blobs{position:absolute;bottom:-60px;right:-60px;opacity:.15}
+
+  .login-right{
+    display:flex;align-items:center;justify-content:center;
+    padding:3rem;background:var(--white);
+  }
+  .login-card{width:100%;max-width:420px}
+  .login-card h2{
+    font-family:'Playfair Display',serif;
+    font-size:2rem;font-weight:700;color:var(--navy);margin-bottom:.4rem;
+  }
+  .login-card .sub{color:var(--muted);font-size:.95rem;margin-bottom:2rem}
+
+  .tabs{
+    display:flex;background:#f1f5f9;border-radius:10px;
+    padding:4px;margin-bottom:1.75rem;
+  }
+  .tab-btn{
+    flex:1;padding:.55rem;border:none;background:transparent;
+    border-radius:8px;font-family:'DM Sans',sans-serif;
+    font-size:.9rem;font-weight:500;cursor:pointer;
+    color:var(--muted);transition:.2s;
+  }
+  .tab-btn.active{
+    background:var(--white);color:var(--teal);
+    font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.08);
+  }
+
+  .form-group{margin-bottom:1.1rem}
+  .form-label{
+    display:block;font-size:.85rem;font-weight:600;
+    color:var(--slate);margin-bottom:.45rem;
+  }
+  .input-wrap{position:relative}
+  .input-wrap svg{
+    position:absolute;left:.9rem;top:50%;transform:translateY(-50%);
+    color:var(--muted);pointer-events:none;
+  }
+  .form-input{
+    width:100%;padding:.75rem 1rem .75rem 2.6rem;
+    border:1.5px solid var(--border);border-radius:10px;
+    font-family:'DM Sans',sans-serif;font-size:.95rem;
+    color:var(--navy);background:var(--white);
+    outline:none;transition:.2s;
+  }
+  .form-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.1)}
+  .form-input::placeholder{color:#a0aec0}
+
+  .remember-row{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:1.5rem;font-size:.85rem;
+  }
+  .remember-row label{display:flex;align-items:center;gap:.4rem;cursor:pointer;color:var(--slate)}
+  .remember-row input[type=checkbox]{accent-color:var(--teal)}
+  .forgot-link{color:var(--teal);text-decoration:none;font-weight:500}
+  .forgot-link:hover{text-decoration:underline}
+
+  .btn-primary{
+    width:100%;padding:.8rem;
+    background:linear-gradient(135deg,var(--teal) 0%,var(--teal-dark) 100%);
+    color:var(--white);border:none;border-radius:10px;
+    font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;
+    cursor:pointer;transition:.2s;
+    box-shadow:0 4px 16px rgba(13,148,136,.35);
+  }
+  .btn-primary:hover{
+    transform:translateY(-1px);
+    box-shadow:0 6px 24px rgba(13,148,136,.45);
+  }
+  .btn-primary:active{transform:translateY(0)}
+
+  .demo-creds{
+    margin-top:1.25rem;padding:.85rem 1rem;
+    background:var(--teal-pale);border-radius:10px;
+    font-size:.82rem;color:var(--teal-dark);
+  }
+  .demo-creds strong{display:block;margin-bottom:.3rem;font-size:.85rem}
+
+  @media(max-width:768px){
+    #page-login{grid-template-columns:1fr}
+    .login-left{display:none}
+  }
+
+  /* ══════════════════════════════════
+     MAIN APP LAYOUT
+  ══════════════════════════════════ */
+  #page-app{display:flex;min-height:100vh}
+
+  /* SIDEBAR */
+  .sidebar{
+    width:260px;min-height:100vh;
+    background:var(--white);
+    border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+    position:fixed;top:0;left:0;z-index:100;
+    transition:.3s;
+  }
+  .sidebar-brand{
+    padding:1.5rem 1.5rem 1rem;
+    display:flex;align-items:center;gap:.7rem;
+    border-bottom:1px solid var(--border);
+  }
+  .sidebar-brand .brand-name{
+    font-family:'Playfair Display',serif;
+    font-size:1.4rem;font-weight:700;color:var(--teal);
+  }
+  .sidebar-nav{flex:1;padding:1.25rem .75rem;overflow-y:auto}
+  .nav-section-label{
+    font-size:.7rem;font-weight:700;letter-spacing:.1em;
+    color:var(--muted);text-transform:uppercase;
+    padding:.5rem .75rem;margin-bottom:.25rem;
+  }
+  .nav-item{
+    display:flex;align-items:center;gap:.75rem;
+    padding:.7rem .75rem;border-radius:10px;
+    color:var(--slate);font-size:.9rem;font-weight:500;
+    cursor:pointer;transition:.15s;margin-bottom:.15rem;
+    border:none;background:transparent;width:100%;text-align:left;
+  }
+  .nav-item svg{flex-shrink:0;color:var(--muted)}
+  .nav-item:hover{background:#f1f5f9;color:var(--navy)}
+  .nav-item.active{
+    background:var(--teal-pale);color:var(--teal);font-weight:600;
+  }
+  .nav-item.active svg{color:var(--teal)}
+
+  .sidebar-footer{
+    padding:1rem 1.25rem;border-top:1px solid var(--border);
+    display:flex;align-items:center;gap:.75rem;
+  }
+  .avatar{
+    width:38px;height:38px;border-radius:50%;
+    background:linear-gradient(135deg,var(--teal),var(--teal-dark));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Playfair Display',serif;
+    font-size:1rem;font-weight:700;color:var(--white);flex-shrink:0;
+  }
+  .sidebar-user-info{flex:1;min-width:0}
+  .sidebar-user-info .user-name{
+    font-size:.88rem;font-weight:600;color:var(--navy);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .sidebar-user-info .user-role{font-size:.75rem;color:var(--muted)}
+  .logout-btn{
+    background:none;border:none;cursor:pointer;
+    color:var(--muted);transition:.2s;padding:.25rem;border-radius:6px;
+  }
+  .logout-btn:hover{color:var(--red);background:#fee2e2}
+
+  /* MAIN CONTENT */
+  .main{margin-left:260px;flex:1;min-height:100vh}
+
+  /* TOPBAR */
+  .topbar{
+    height:68px;background:var(--white);
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 2rem;position:sticky;top:0;z-index:50;
+  }
+  .topbar-left h2{
+    font-family:'Playfair Display',serif;
+    font-size:1.4rem;font-weight:700;color:var(--navy);
+  }
+  .topbar-left p{font-size:.8rem;color:var(--muted)}
+  .topbar-right{display:flex;align-items:center;gap:1rem}
+  .notif-btn{
+    width:38px;height:38px;border-radius:10px;
+    background:#f1f5f9;border:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--slate);transition:.2s;position:relative;
+  }
+  .notif-btn:hover{background:var(--teal-pale);color:var(--teal)}
+  .badge{
+    position:absolute;top:-3px;right:-3px;
+    width:16px;height:16px;background:var(--red);
+    border-radius:50%;font-size:.6rem;font-weight:700;
+    color:var(--white);display:flex;align-items:center;justify-content:center;
+  }
+  .page-content{padding:2rem}
+
+  /* ══════════════════════════════════
+     STAT CARDS
+  ══════════════════════════════════ */
+  .stats-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    gap:1.25rem;margin-bottom:2rem;
+  }
+  .stat-card{
+    background:var(--white);border-radius:var(--radius);
+    padding:1.4rem 1.5rem;
+    box-shadow:var(--shadow);border:1px solid var(--border);
+    position:relative;overflow:hidden;transition:.2s;
+  }
+  .stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 40px rgba(13,148,136,.15)}
+  .stat-card::before{
+    content:'';position:absolute;top:0;right:0;
+    width:80px;height:80px;border-radius:0 var(--radius) 0 80px;
+    background:var(--teal-pale);
+  }
+  .stat-card.red::before{background:#fee2e2}
+  .stat-card.amber::before{background:#fef3c7}
+  .stat-card.green::before{background:#d1fae5}
+  .stat-icon{
+    width:44px;height:44px;border-radius:10px;
+    background:var(--teal-pale);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:1rem;color:var(--teal);
+  }
+  .stat-card.red .stat-icon{background:#fee2e2;color:var(--red)}
+  .stat-card.amber .stat-icon{background:#fef3c7;color:var(--amber)}
+  .stat-card.green .stat-icon{background:#d1fae5;color:var(--green)}
+  .stat-val{
+    font-family:'Playfair Display',serif;
+    font-size:2rem;font-weight:700;color:var(--navy);line-height:1;
+  }
+  .stat-label{font-size:.82rem;color:var(--muted);margin-top:.3rem}
+  .stat-change{
+    font-size:.78rem;font-weight:600;margin-top:.5rem;
+    display:flex;align-items:center;gap:.25rem;
+  }
+  .stat-change.up{color:var(--green)}
+  .stat-change.dn{color:var(--red)}
+
+  /* ══════════════════════════════════
+     SECTION HEADER
+  ══════════════════════════════════ */
+  .section-header{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:1.25rem;
+  }
+  .section-title{
+    font-family:'Playfair Display',serif;
+    font-size:1.2rem;font-weight:700;color:var(--navy);
+  }
+  .btn-outline{
+    padding:.5rem 1rem;border:1.5px solid var(--teal);
+    border-radius:8px;color:var(--teal);
+    background:transparent;font-family:'DM Sans',sans-serif;
+    font-size:.85rem;font-weight:600;cursor:pointer;transition:.2s;
+  }
+  .btn-outline:hover{background:var(--teal);color:var(--white)}
+  .btn-sm{
+    padding:.45rem .9rem;border:none;border-radius:8px;
+    font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;
+    cursor:pointer;transition:.2s;
+  }
+  .btn-teal{background:var(--teal);color:var(--white)}
+  .btn-teal:hover{background:var(--teal-dark)}
+  .btn-danger{background:#fee2e2;color:var(--red)}
+  .btn-danger:hover{background:var(--red);color:var(--white)}
+
+  /* ══════════════════════════════════
+     DOCTORS GRID
+  ══════════════════════════════════ */
+  .doctors-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+    gap:1.25rem;
+  }
+  .doctor-card{
+    background:var(--white);border-radius:var(--radius);
+    border:1px solid var(--border);overflow:hidden;
+    transition:.2s;cursor:pointer;
+  }
+  .doctor-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 12px 40px rgba(13,148,136,.15);
+    border-color:var(--teal-light);
+  }
+  .doctor-card-header{
+    background:linear-gradient(135deg,var(--teal-pale),#e0fdf4);
+    padding:1.5rem;display:flex;align-items:center;gap:1rem;
+  }
+  .doc-avatar{
+    width:56px;height:56px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;
+    color:var(--white);flex-shrink:0;
+  }
+  .doc-info .doc-name{font-size:1rem;font-weight:700;color:var(--navy)}
+  .doc-info .doc-spec{
+    font-size:.8rem;color:var(--teal);font-weight:600;
+    background:rgba(13,148,136,.1);padding:.15rem .5rem;
+    border-radius:20px;display:inline-block;margin-top:.25rem;
+  }
+  .doctor-card-body{padding:1rem 1.25rem 1.25rem}
+  .doc-meta{display:flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--muted);margin-bottom:.4rem}
+  .doc-meta svg{color:var(--teal)}
+  .rating-row{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-top:.75rem;
+  }
+  .stars{display:flex;gap:2px}
+  .stars svg{color:#f59e0b}
+  .rating-num{font-size:.8rem;color:var(--muted);margin-left:.3rem}
+  .avail-badge{
+    font-size:.72rem;font-weight:700;padding:.2rem .6rem;
+    border-radius:20px;
+  }
+  .avail-badge.open{background:#d1fae5;color:#065f46}
+  .avail-badge.busy{background:#fee2e2;color:#7f1d1d}
+  .book-btn{
+    display:block;width:100%;margin-top:1rem;
+    padding:.6rem;text-align:center;
+    background:linear-gradient(135deg,var(--teal),var(--teal-dark));
+    color:var(--white);border:none;border-radius:8px;
+    font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;
+    cursor:pointer;transition:.2s;
+  }
+  .book-btn:hover{box-shadow:0 4px 16px rgba(13,148,136,.4)}
+
+  /* ══════════════════════════════════
+     APPOINTMENTS TABLE
+  ══════════════════════════════════ */
+  .table-wrap{
+    background:var(--white);border-radius:var(--radius);
+    border:1px solid var(--border);overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  .table-wrap table{width:100%;border-collapse:collapse}
+  .table-wrap thead{background:linear-gradient(135deg,var(--teal-pale),#e0fdf4)}
+  .table-wrap th{
+    padding:.9rem 1.25rem;text-align:left;
+    font-size:.8rem;font-weight:700;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--teal-dark);
+  }
+  .table-wrap td{
+    padding:.85rem 1.25rem;border-top:1px solid var(--border);
+    font-size:.88rem;color:var(--slate);vertical-align:middle;
+  }
+  .table-wrap tr:hover td{background:#f8fffe}
+  .status-pill{
+    padding:.25rem .7rem;border-radius:20px;
+    font-size:.75rem;font-weight:700;display:inline-block;
+  }
+  .status-pill.confirmed{background:#d1fae5;color:#065f46}
+  .status-pill.pending{background:#fef3c7;color:#78350f}
+  .status-pill.cancelled{background:#fee2e2;color:#7f1d1d}
+  .status-pill.completed{background:#e0e7ff;color:#3730a3}
+
+  .appt-patient{display:flex;align-items:center;gap:.6rem}
+  .appt-avatar{
+    width:32px;height:32px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.75rem;font-weight:700;color:var(--white);flex-shrink:0;
+  }
+  .appt-name{font-weight:600;color:var(--navy);font-size:.88rem}
+  .appt-id{font-size:.72rem;color:var(--muted)}
+
+  /* ══════════════════════════════════
+     MODAL
+  ══════════════════════════════════ */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(15,23,42,.5);
+    backdrop-filter:blur(4px);z-index:200;
+    display:flex;align-items:center;justify-content:center;padding:1rem;
+  }
+  .modal{
+    background:var(--white);border-radius:18px;
+    width:100%;max-width:540px;max-height:90vh;overflow-y:auto;
+    box-shadow:0 24px 80px rgba(0,0,0,.2);
+    animation:popIn .25s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes popIn{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
+  .modal-header{
+    padding:1.5rem 1.75rem;border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;
+    background:linear-gradient(135deg,var(--teal-pale),#e0fdf4);
+    border-radius:18px 18px 0 0;
+  }
+  .modal-header h3{
+    font-family:'Playfair Display',serif;
+    font-size:1.3rem;font-weight:700;color:var(--navy);
+  }
+  .modal-close{
+    width:34px;height:34px;border-radius:8px;
+    background:var(--white);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;color:var(--muted);transition:.2s;
+  }
+  .modal-close:hover{border-color:var(--red);color:var(--red)}
+  .modal-body{padding:1.75rem}
+  .modal-footer{
+    padding:1.25rem 1.75rem;border-top:1px solid var(--border);
+    display:flex;gap:.75rem;justify-content:flex-end;
+  }
+
+  /* DOCTOR MINI CARD in modal */
+  .doc-mini-card{
+    display:flex;align-items:center;gap:1rem;
+    padding:1rem;background:var(--teal-pale);
+    border-radius:10px;margin-bottom:1.5rem;
+    border:1px solid rgba(13,148,136,.2);
+  }
+  .doc-mini-card .mini-name{font-weight:700;color:var(--navy)}
+  .doc-mini-card .mini-spec{font-size:.82rem;color:var(--teal)}
+
+  /* DATE PICKER GRID */
+  .time-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:.5rem;
+  }
+  .time-chip{
+    padding:.45rem;text-align:center;border-radius:8px;
+    border:1.5px solid var(--border);font-size:.8rem;font-weight:500;
+    color:var(--slate);cursor:pointer;transition:.15s;
+  }
+  .time-chip:hover{border-color:var(--teal);color:var(--teal)}
+  .time-chip.selected{
+    background:var(--teal);border-color:var(--teal);
+    color:var(--white);font-weight:600;
+  }
+  .time-chip.disabled{
+    opacity:.4;cursor:not-allowed;pointer-events:none;
+  }
+
+  /* ══════════════════════════════════
+     PROFILE / SETTINGS
+  ══════════════════════════════════ */
+  .profile-hero{
+    background:linear-gradient(135deg,var(--teal-dark),var(--teal-light));
+    border-radius:var(--radius);padding:2rem;
+    display:flex;align-items:center;gap:1.5rem;
+    color:var(--white);margin-bottom:1.5rem;
+    box-shadow:var(--shadow);
+  }
+  .profile-big-avatar{
+    width:72px;height:72px;border-radius:50%;
+    background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.4);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;
+    color:var(--white);flex-shrink:0;
+  }
+  .profile-hero h2{
+    font-family:'Playfair Display',serif;
+    font-size:1.5rem;font-weight:700;
+  }
+  .profile-hero p{opacity:.85;font-size:.9rem;margin-top:.2rem}
+  .profile-card{
+    background:var(--white);border-radius:var(--radius);
+    border:1px solid var(--border);padding:1.75rem;
+    box-shadow:var(--shadow);margin-bottom:1.25rem;
+  }
+  .profile-card h3{
+    font-family:'Playfair Display',serif;font-size:1.1rem;
+    font-weight:700;color:var(--navy);margin-bottom:1.25rem;
+    padding-bottom:.75rem;border-bottom:1px solid var(--border);
+  }
+  .form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+
+  /* ══════════════════════════════════
+     DASHBOARD RECENT + QUICK
+  ══════════════════════════════════ */
+  .dashboard-grid{
+    display:grid;grid-template-columns:1fr 340px;gap:1.5rem;
+  }
+  .quick-links{
+    background:var(--white);border-radius:var(--radius);
+    border:1px solid var(--border);padding:1.25rem;
+    box-shadow:var(--shadow);
+  }
+  .quick-links h3{
+    font-family:'Playfair Display',serif;
+    font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:1rem;
+  }
+  .quick-link-item{
+    display:flex;align-items:center;gap:.75rem;
+    padding:.75rem;border-radius:10px;border:1px solid var(--border);
+    cursor:pointer;transition:.15s;margin-bottom:.6rem;
+  }
+  .quick-link-item:hover{border-color:var(--teal);background:var(--teal-pale)}
+  .ql-icon{
+    width:38px;height:38px;border-radius:8px;
+    background:var(--teal-pale);color:var(--teal);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .ql-text .ql-title{font-size:.88rem;font-weight:600;color:var(--navy)}
+  .ql-text .ql-sub{font-size:.75rem;color:var(--muted)}
+
+  /* search bar */
+  .search-bar{
+    display:flex;align-items:center;gap:.5rem;
+    background:#f1f5f9;border-radius:10px;padding:.5rem .9rem;
+    border:1.5px solid transparent;transition:.2s;margin-bottom:1.25rem;
+  }
+  .search-bar:focus-within{border-color:var(--teal);background:var(--white)}
+  .search-bar input{
+    border:none;background:transparent;outline:none;
+    font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--navy);flex:1;
+  }
+  .search-bar input::placeholder{color:var(--muted)}
+  .filter-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem}
+  .filter-chip{
+    padding:.35rem .8rem;border-radius:20px;border:1.5px solid var(--border);
+    font-size:.8rem;font-weight:500;color:var(--slate);cursor:pointer;transition:.15s;
+    background:var(--white);
+  }
+  .filter-chip:hover,.filter-chip.active{
+    border-color:var(--teal);color:var(--teal);background:var(--teal-pale);
+  }
+
+  /* ══════════════════════════════════
+     CALENDAR VIEW
+  ══════════════════════════════════ */
+  .cal-header{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:1rem;
+  }
+  .cal-nav{
+    background:none;border:1.5px solid var(--border);border-radius:8px;
+    width:34px;height:34px;cursor:pointer;display:flex;
+    align-items:center;justify-content:center;color:var(--slate);transition:.2s;
+  }
+  .cal-nav:hover{border-color:var(--teal);color:var(--teal)}
+  .cal-grid{
+    display:grid;grid-template-columns:repeat(7,1fr);gap:4px;
+  }
+  .cal-day-label{
+    text-align:center;font-size:.72rem;font-weight:700;
+    color:var(--muted);text-transform:uppercase;padding:.4rem 0;
+  }
+  .cal-day{
+    text-align:center;padding:.5rem;border-radius:8px;
+    font-size:.82rem;cursor:pointer;transition:.15s;
+    border:1.5px solid transparent;
+  }
+  .cal-day:hover{background:var(--teal-pale);color:var(--teal)}
+  .cal-day.today{background:var(--teal);color:var(--white);font-weight:700}
+  .cal-day.has-appt{position:relative}
+  .cal-day.has-appt::after{
+    content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
+    width:5px;height:5px;border-radius:50%;background:var(--teal);
+  }
+  .cal-day.today::after{background:var(--white)}
+  .cal-day.other-month{opacity:.35}
+  .cal-day.selected{background:var(--teal-dark);color:var(--white);font-weight:700}
+
+  /* select / textarea */
+  select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .9rem center;padding-right:2.2rem}
+  textarea.form-input{resize:vertical;min-height:80px;padding-top:.7rem;padding-left:1rem}
+
+  /* ══════════════════════════════════
+     EMPTY STATES
+  ══════════════════════════════════ */
+  .empty-state{
+    text-align:center;padding:3rem;color:var(--muted);
+  }
+  .empty-state svg{margin-bottom:1rem;opacity:.4}
+  .empty-state p{font-size:.9rem}
+
+  /* ══════════════════════════════════
+     RESPONSIVE
+  ══════════════════════════════════ */
+  @media(max-width:1100px){
+    .stats-grid{grid-template-columns:repeat(2,1fr)}
+    .dashboard-grid{grid-template-columns:1fr}
+  }
+  @media(max-width:768px){
+    .sidebar{transform:translateX(-100%)}
+    .sidebar.open{transform:translateX(0)}
+    .main{margin-left:0}
+    .stats-grid{grid-template-columns:1fr}
+    .form-grid-2{grid-template-columns:1fr}
+    .doctors-grid{grid-template-columns:1fr}
+    .time-grid{grid-template-columns:repeat(3,1fr)}
+    .topbar{padding:0 1rem}
+    .page-content{padding:1rem}
+    .hamburger{display:flex!important}
+  }
+  .hamburger{
+    display:none;align-items:center;justify-content:center;
+    width:38px;height:38px;border-radius:10px;
+    background:#f1f5f9;border:none;cursor:pointer;color:var(--slate);
+  }
+
+  /* ── PAGE TRANSITIONS ── */
+  .view{animation:fadeUp .25s ease both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- ══════════════════════════════════
+     LOGIN PAGE
+══════════════════════════════════ -->
+<div id="page-login">
+  <div class="login-left">
+    <div class="brand">
+      <!-- Hospital Cross SVG -->
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+        <rect width="44" height="44" rx="12" fill="rgba(255,255,255,0.2)"/>
+        <rect x="18" y="8" width="8" height="28" rx="3" fill="white"/>
+        <rect x="8" y="18" width="28" height="8" rx="3" fill="white"/>
+      </svg>
+      <span class="brand-name">MediCare</span>
+    </div>
+    <h1>Advanced Hospital Management System</h1>
+    <p>Streamline your healthcare experience with seamless appointment booking, real-time availability, and comprehensive patient management.</p>
+    <div class="login-features">
+      <div class="login-feature-item">
+        <div class="feat-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        Smart Appointment Scheduling
+      </div>
+      <div class="login-feature-item">
+        <div class="feat-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        Multi-Speciality Doctors
+      </div>
+      <div class="login-feature-item">
+        <div class="feat-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        </div>
+        Secure Medical Records
+      </div>
+    </div>
+    <!-- Decorative blobs -->
+    <svg class="login-blobs" width="200" height="200" viewBox="0 0 200 200" fill="none">
+      <circle cx="100" cy="100" r="100" fill="white"/>
+      <circle cx="140" cy="60" r="60" fill="white"/>
+    </svg>
+  </div>
+
+  <div class="login-right">
+    <div class="login-card">
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to your account to continue</p>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="tab-btn" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="login-form">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <input type="email" id="login-email" class="form-input" placeholder="doctor@medicare.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="login-password" class="form-input" placeholder="Enter your password" />
+          </div>
+        </div>
+        <div class="remember-row">
+          <label><input type="checkbox" id="remember-me" checked /> Remember me</label>
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+        <button class="btn-primary" onclick="handleLogin()">Sign In</button>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="register-form" class="hidden">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <div class="input-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input type="text" id="reg-fname" class="form-input" placeholder="John" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <div class="input-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input type="text" id="reg-lname" class="form-input" placeholder="Doe" />
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <input type="email" id="reg-email" class="form-input" placeholder="you@example.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <input type="tel" id="reg-phone" class="form-input" placeholder="+1 (555) 000-0000" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="reg-password" class="form-input" placeholder="Minimum 6 characters" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="handleRegister()">Create Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     MAIN APP
+══════════════════════════════════ -->
+<div id="page-app" class="hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <svg width="34" height="34" viewBox="0 0 44 44" fill="none">
+        <rect width="44" height="44" rx="10" fill="#ccfbf1"/>
+        <rect x="18" y="8" width="8" height="28" rx="3" fill="#0d9488"/>
+        <rect x="8" y="18" width="28" height="8" rx="3" fill="#0d9488"/>
+      </svg>
+      <span class="brand-name">MediCare</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <button class="nav-item active" onclick="navigate('dashboard')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="navigate('doctors')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Find Doctors
+      </button>
+      <button class="nav-item" onclick="navigate('appointments')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Appointments
+      </button>
+      <button class="nav-item" onclick="navigate('calendar')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Schedule
+      </button>
+
+      <div class="nav-section-label" style="margin-top:.75rem">Account</div>
+      <button class="nav-item" onclick="navigate('profile')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        My Profile
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="avatar" id="sidebar-avatar">A</div>
+      <div class="sidebar-user-info">
+        <div class="user-name" id="sidebar-name">Admin User</div>
+        <div class="user-role">Administrator</div>
+      </div>
+      <button class="logout-btn" title="Sign Out" onclick="handleLogout()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:1rem">
+        <button class="hamburger" id="hamburger-btn" onclick="toggleSidebar()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-left">
+          <h2 id="page-title">Dashboard</h2>
+          <p id="page-date"></p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="notif-btn" onclick="showToast('You have 3 new notifications','info')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge">3</span>
+        </button>
+        <div class="avatar" id="topbar-avatar" style="cursor:pointer" onclick="navigate('profile')">A</div>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- ──────── DASHBOARD ──────── -->
+      <div id="view-dashboard" class="view">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="stat-val" id="stat-total">0</div>
+            <div class="stat-label">Total Appointments</div>
+            <div class="stat-change up">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              +12% this month
+            </div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="stat-val" id="stat-confirmed">0</div>
+            <div class="stat-label">Confirmed</div>
+            <div class="stat-change up">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              +8% this week
+            </div>
+          </div>
+          <div class="stat-card amber">
+            <div class="stat-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="stat-val" id="stat-pending">0</div>
+            <div class="stat-label">Pending</div>
+            <div class="stat-change dn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+              -3% this week
+            </div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div class="stat-val">12</div>
+            <div class="stat-label">Available Doctors</div>
+            <div class="stat-change up">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              2 on duty today
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div>
+            <div class="section-header">
+              <span class="section-title">Recent Appointments</span>
+              <button class="btn-outline" onclick="navigate('appointments')">View All</button>
+            </div>
+            <div id="dashboard-appt-table">
+              <!-- injected by JS -->
+            </div>
+          </div>
+          <div>
+            <div class="quick-links" style="margin-bottom:1.25rem">
+              <h3>Quick Actions</h3>
+              <div class="quick-link-item" onclick="navigate('doctors')">
+                <div class="ql-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </div>
+                <div class="ql-text">
+                  <div class="ql-title">Book Appointment</div>
+                  <div class="ql-sub">Find and book a doctor</div>
+                </div>
+              </div>
+              <div class="quick-link-item" onclick="navigate('appointments')">
+                <div class="ql-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <div class="ql-text">
+                  <div class="ql-title">My Appointments</div>
+                  <div class="ql-sub">View upcoming visits</div>
+                </div>
+              </div>
+              <div class="quick-link-item" onclick="navigate('calendar')">
+                <div class="ql-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="ql-text">
+                  <div class="ql-title">View Schedule</div>
+                  <div class="ql-sub">Calendar overview</div>
+                </div>
+              </div>
+              <div class="quick-link-item" onclick="navigate('profile')">
+                <div class="ql-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div class="ql-text">
+                  <div class="ql-title">Update Profile</div>
+                  <div class="ql-sub">Manage your details</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mini calendar -->
+            <div class="quick-links">
+              <h3>Calendar</h3>
+              <div id="mini-cal"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ──────── FIND DOCTORS ──────── -->
+      <div id="view-doctors" class="view hidden">
+        <div class="search-bar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Search doctors by name or specialization..." id="doctor-search" oninput="filterDoctors()" />
+        </div>
+        <div class="filter-row" id="spec-filters">
+          <button class="filter-chip active" onclick="setFilter('all',this)">All</button>
+          <button class="filter-chip" onclick="setFilter('Cardiology',this)">Cardiology</button>
+          <button class="filter-chip" onclick="setFilter('Neurology',this)">Neurology</button>
+          <button class="filter-chip" onclick="setFilter('Orthopedics',this)">Orthopedics</button>
+          <button class="filter-chip" onclick="setFilter('Pediatrics',this)">Pediatrics</button>
+          <button class="filter-chip" onclick="setFilter('Dermatology',this)">Dermatology</button>
+          <button class="filter-chip" onclick="setFilter('Oncology',this)">Oncology</button>
+        </div>
+        <div class="doctors-grid" id="doctors-grid"></div>
+      </div>
+
+      <!-- ──────── APPOINTMENTS ──────── -->
+      <div id="view-appointments" class="view hidden">
+        <div class="section-header">
+          <span class="section-title">All Appointments</span>
+          <button class="btn-primary" style="width:auto;padding:.55rem 1.25rem" onclick="navigate('doctors')">
+            + Book New
+          </button>
+        </div>
+        <div class="filter-row">
+          <button class="filter-chip active" onclick="filterAppts('all',this)">All</button>
+          <button class="filter-chip" onclick="filterAppts('confirmed',this)">Confirmed</button>
+          <button class="filter-chip" onclick="filterAppts('pending',this)">Pending</button>
+          <button class="filter-chip" onclick="filterAppts('completed',this)">Completed</button>
+          <button class="filter-chip" onclick="filterAppts('cancelled',this)">Cancelled</button>
+        </div>
+        <div class="table-wrap" id="appt-table-wrap"></div>
+      </div>
+
+      <!-- ──────── CALENDAR ──────── -->
+      <div id="view-calendar" class="view hidden">
+        <div style="display:grid;grid-template-columns:340px 1fr;gap:1.5rem">
+          <div class="quick-links" style="align-self:start">
+            <div class="cal-header">
+              <button class="cal-nav" onclick="calPrev()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <span id="cal-month-label" style="font-family:'Playfair Display',serif;font-weight:700;color:var(--navy)"></span>
+              <button class="cal-nav" onclick="calNext()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+            <div id="main-cal"></div>
+          </div>
+          <div>
+            <div class="section-header">
+              <span class="section-title" id="cal-selected-label">Appointments — Today</span>
+            </div>
+            <div id="cal-day-appts"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ──────── PROFILE ──────── -->
+      <div id="view-profile" class="view hidden">
+        <div class="profile-hero">
+          <div class="profile-big-avatar" id="profile-big-avatar">A</div>
+          <div>
+            <h2 id="profile-hero-name">Admin User</h2>
+            <p id="profile-hero-email">admin@medicare.com</p>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+          <div class="profile-card">
+            <h3>Personal Information</h3>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">First Name</label>
+                <div class="input-wrap">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <input type="text" id="pf-fname" class="form-input" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name</label>
+                <div class="input-wrap">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <input type="text" id="pf-lname" class="form-input" />
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <div class="input-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <input type="email" id="pf-email" class="form-input" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <div class="input-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <input type="tel" id="pf-phone" class="form-input" />
+              </div>
+            </div>
+            <button class="btn-primary" onclick="saveProfile()">Save Changes</button>
+          </div>
+          <div>
+            <div class="profile-card">
+              <h3>Change Password</h3>
+              <div class="form-group">
+                <label class="form-label">Current Password</label>
+                <div class="input-wrap">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <input type="password" id="pf-old-pw" class="form-input" placeholder="Current password" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">New Password</label>
+                <div class="input-wrap">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <input type="password" id="pf-new-pw" class="form-input" placeholder="Minimum 6 characters" />
+                </div>
+              </div>
+              <button class="btn-primary" onclick="changePassword()">Update Password</button>
+            </div>
+            <div class="profile-card" style="margin-top:1.25rem">
+              <h3>Account Summary</h3>
+              <div style="display:flex;flex-direction:column;gap:.75rem">
+                <div style="display:flex;justify-content:space-between;font-size:.88rem">
+                  <span style="color:var(--muted)">Total Appointments</span>
+                  <span style="font-weight:700;color:var(--navy)" id="prof-total">0</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:.88rem">
+                  <span style="color:var(--muted)">Confirmed</span>
+                  <span style="font-weight:700;color:var(--green)" id="prof-confirmed">0</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:.88rem">
+                  <span style="color:var(--muted)">Pending</span>
+                  <span style="font-weight:700;color:var(--amber)" id="prof-pending">0</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:.88rem">
+                  <span style="color:var(--muted)">Cancelled</span>
+                  <span style="font-weight:700;color:var(--red)" id="prof-cancelled">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </main>
+</div>
+
+<!-- ══════════════════════════════════
+     BOOKING MODAL
+══════════════════════════════════ -->
+<div id="booking-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Book Appointment</h3>
+      <button class="modal-close" onclick="closeModal('booking-modal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="doc-mini-card" id="modal-doc-card"></div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Patient Name</label>
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="bk-patient" class="form-input" placeholder="Full name" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contact Number</label>
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <input type="tel" id="bk-phone" class="form-input" placeholder="+1 (555) 000" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Appointment Date</label>
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <input type="date" id="bk-date" class="form-input" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Visit Type</label>
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <select id="bk-type" class="form-input">
+              <option>General Consultation</option>
+              <option>Follow-Up Visit</option>
+              <option>Emergency</option>
+              <option>Routine Check-Up</option>
+              <option>Lab Results Review</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Select Time Slot</label>
+        <div class="time-grid" id="time-grid"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Reason / Notes</label>
+        <textarea id="bk-notes" class="form-input" placeholder="Describe your symptoms or reason for visit..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-danger" onclick="closeModal('booking-modal')">Cancel</button>
+      <button class="btn-sm btn-teal" onclick="confirmBooking()" style="padding:.55rem 1.5rem;font-size:.9rem">Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- CANCEL CONFIRM MODAL -->
+<div id="cancel-modal" class="modal-overlay hidden">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h3>Cancel Appointment</h3>
+      <button class="modal-close" onclick="closeModal('cancel-modal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:.95rem;color:var(--slate);line-height:1.6">Are you sure you want to cancel this appointment? This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-outline" onclick="closeModal('cancel-modal')">Keep Appointment</button>
+      <button class="btn-sm btn-danger" id="confirm-cancel-btn" onclick="executeCancelAppt()" style="padding:.55rem 1.25rem">Yes, Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA & STATE
+// ═══════════════════════════════════════════════
+let currentUser = null;
+let selectedDoctor = null;
+let selectedTime = null;
+let cancelTarget = null;
+let calDate = new Date();
+let calSelectedDate = new Date();
+let activeFilter = 'all';
+let specFilter = 'all';
+
+const DOCTORS = [
+  {id:1,name:'Dr. Sarah Mitchell',spec:'Cardiology',exp:'12 years',patients:340,rating:4.9,color:'#0d9488',avail:true,times:['09:00','09:30','10:00','11:00','14:00','15:30','16:00']},
+  {id:2,name:'Dr. James Okafor',spec:'Neurology',exp:'8 years',patients:210,rating:4.7,color:'#7c3aed',avail:true,times:['08:30','10:00','10:30','13:00','15:00','16:30']},
+  {id:3,name:'Dr. Priya Sharma',spec:'Pediatrics',exp:'15 years',patients:520,rating:4.8,color:'#db2777',avail:false,times:['09:00','11:00','14:00']},
+  {id:4,name:'Dr. Carlos Rivera',spec:'Orthopedics',exp:'10 years',patients:285,rating:4.6,color:'#ea580c',avail:true,times:['08:00','09:30','11:30','14:30','16:00']},
+  {id:5,name:'Dr. Emily Chen',spec:'Dermatology',exp:'6 years',patients:190,rating:4.5,color:'#0891b2',avail:true,times:['09:00','10:30','12:00','14:00','15:00']},
+  {id:6,name:'Dr. Ahmed Hassan',spec:'Oncology',exp:'18 years',patients:145,rating:5.0,color:'#be185d',avail:true,times:['10:00','11:30','14:00','15:30']},
+  {id:7,name:'Dr. Lisa Park',spec:'Cardiology',exp:'9 years',patients:270,rating:4.7,color:'#059669',avail:false,times:['09:30','11:00','14:30']},
+  {id:8,name:'Dr. Marcus Webb',spec:'Neurology',exp:'11 years',patients:310,rating:4.8,color:'#1d4ed8',avail:true,times:['08:00','09:00','10:30','13:30','16:00']},
+];
+
+const COLORS = ['#0d9488','#7c3aed','#db2777','#ea580c','#0891b2','#be185d','#059669','#1d4ed8'];
+
+// LS Helpers
+const LS = {
+  get:(k)=>{ try{return JSON.parse(localStorage.getItem(k))}catch{return null} },
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),
+  del:(k)=>localStorage.removeItem(k)
+};
+
+function getUsers(){ return LS.get('mc_users')||[] }
+function saveUsers(u){ LS.set('mc_users',u) }
+function getAppts(){ return LS.get('mc_appts')||[] }
+function saveAppts(a){ LS.set('mc_appts',a) }
+function genId(){ return 'APT-'+Math.floor(100000+Math.random()*900000) }
+
+// Seed demo account
+(function seedDemo(){
+  const users = getUsers();
+  if(!users.find(u=>u.email==='admin@medicare.com')){
+    users.push({id:'u1',fname:'Admin',lname:'User',email:'admin@medicare.com',password:'admin123',phone:'+1 555-000-0000'});
+    saveUsers(users);
+  }
+})();
+
+// ═══════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════
+function switchAuthTab(tab){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active',(tab==='login'&&i===0)||(tab==='register'&&i===1));
+  });
+  document.getElementById('login-form').classList.toggle('hidden',tab!=='login');
+  document.getElementById('register-form').classList.toggle('hidden',tab!=='register');
+}
+
+function handleLogin(){
+  const email = document.getElementById('login-email').value.trim();
+  const pw = document.getElementById('login-password').value;
+  if(!email||!pw) return showToast('Please fill in all fields','error');
+  const users = getUsers();
+  const user = users.find(u=>u.email===email&&u.password===pw);
+  if(!user) return showToast('Invalid email or password','error');
+  currentUser = user;
+  LS.set('mc_session',user.id);
+  enterApp();
+}
+
+function handleRegister(){
+  const fname = document.getElementById('reg-fname').value.trim();
+  const lname = document.getElementById('reg-lname').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const pw = document.getElementById('reg-password').value;
+  if(!fname||!lname||!email||!pw) return showToast('Please fill in all required fields','error');
+  if(pw.length<6) return showToast('Password must be at least 6 characters','error');
+  const users = getUsers();
+  if(users.find(u=>u.email===email)) return showToast('Email already registered','error');
+  const newUser = {id:'u'+Date.now(),fname,lname,email,password:pw,phone};
+  users.push(newUser);
+  saveUsers(users);
+  currentUser = newUser;
+  LS.set('mc_session',newUser.id);
+  showToast('Account created successfully!','success');
+  enterApp();
+}
+
+function handleLogout(){
+  LS.del('mc_session');
+  currentUser = null;
+  document.getElementById('page-app').classList.add('hidden');
+  document.getElementById('page-login').classList.remove('hidden');
+  showToast('Signed out successfully');
+}
+
+function checkSession(){
+  const sid = LS.get('mc_session');
+  if(!sid) return;
+  const users = getUsers();
+  const user = users.find(u=>u.id===sid);
+  if(user){ currentUser=user; enterApp(); }
+}
+
+function enterApp(){
+  document.getElementById('page-login').classList.add('hidden');
+  document.getElementById('page-app').classList.remove('hidden');
+  updateUserUI();
+  navigate('dashboard');
+}
+
+function updateUserUI(){
+  if(!currentUser) return;
+  const initials = (currentUser.fname[0]+(currentUser.lname||'')[0]||'').toUpperCase();
+  document.getElementById('sidebar-avatar').textContent = initials;
+  document.getElementById('topbar-avatar').textContent = initials;
+  document.getElementById('sidebar-name').textContent = currentUser.fname+' '+currentUser.lname;
+  document.getElementById('profile-big-avatar').textContent = initials;
+  document.getElementById('profile-hero-name').textContent = currentUser.fname+' '+currentUser.lname;
+  document.getElementById('profile-hero-email').textContent = currentUser.email;
+  // fill profile form
+  document.getElementById('pf-fname').value = currentUser.fname||'';
+  document.getElementById('pf-lname').value = currentUser.lname||'';
+  document.getElementById('pf-email').value = currentUser.email||'';
+  document.getElementById('pf-phone').value = currentUser.phone||'';
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+const PAGE_TITLES = {
+  dashboard:'Dashboard',doctors:'Find Doctors',
+  appointments:'Appointments',calendar:'Schedule',profile:'My Profile'
+};
+
+function navigate(view){
+  document.querySelectorAll('[id^="view-"]').forEach(el=>el.classList.add('hidden'));
+  document.getElementById('view-'+view).classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el=>{
+    if(el.getAttribute('onclick')&&el.getAttribute('onclick').includes("'"+view+"'"))
+      el.classList.add('active');
+  });
+  document.getElementById('page-title').textContent = PAGE_TITLES[view]||view;
+  // Mobile: close sidebar
+  document.getElementById('sidebar').classList.remove('open');
+  // Load view data
+  if(view==='dashboard') loadDashboard();
+  if(view==='doctors') renderDoctors();
+  if(view==='appointments') renderAppointments();
+  if(view==='calendar') renderCalendar();
+  if(view==='profile') loadProfile();
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════
+function loadDashboard(){
+  const appts = getAppts();
+  const confirmed = appts.filter(a=>a.status==='confirmed').length;
+  const pending = appts.filter(a=>a.status==='pending').length;
+  document.getElementById('stat-total').textContent = appts.length;
+  document.getElementById('stat-confirmed').textContent = confirmed;
+  document.getElementById('stat-pending').textContent = pending;
+  renderDashboardTable();
+  renderMiniCal();
+  document.getElementById('page-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+function renderDashboardTable(){
+  const appts = getAppts().slice(-5).reverse();
+  const el = document.getElementById('dashboard-appt-table');
+  if(!appts.length){
+    el.innerHTML = `<div class="empty-state"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><p>No appointments yet. <a href="#" style="color:var(--teal)" onclick="navigate('doctors')">Book one now</a></p></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="table-wrap">`+buildApptTable(appts)+'</div>';
+}
+
+function renderMiniCal(){
+  const el = document.getElementById('mini-cal');
+  if(el) el.innerHTML = buildCalGrid(new Date(),true);
+}
+
+// ═══════════════════════════════════════════════
+// DOCTORS
+// ═══════════════════════════════════════════════
+function renderDoctors(){
+  const q = (document.getElementById('doctor-search')||{}).value||'';
+  let filtered = DOCTORS.filter(d=>{
+    const matchSpec = specFilter==='all'||d.spec===specFilter;
+    const matchQ = !q||d.name.toLowerCase().includes(q.toLowerCase())||d.spec.toLowerCase().includes(q.toLowerCase());
+    return matchSpec&&matchQ;
+  });
+  const grid = document.getElementById('doctors-grid');
+  if(!filtered.length){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>No doctors found matching your search.</p></div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(d=>docCard(d)).join('');
+}
+
+function filterDoctors(){ renderDoctors(); }
+function setFilter(spec,el){
+  specFilter=spec;
+  document.querySelectorAll('#spec-filters .filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderDoctors();
+}
+
+function docCard(d){
+  const stars = Array(5).fill(0).map((_,i)=>{
+    const full = i < Math.floor(d.rating);
+    return `<svg width="13" height="13" viewBox="0 0 24 24" fill="${full?'#f59e0b':'none'}" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+  }).join('');
+  return `
+  <div class="doctor-card" onclick="openBooking(${d.id})">
+    <div class="doctor-card-header">
+      <div class="doc-avatar" style="background:${d.color}">${d.name.split(' ').slice(1).map(n=>n[0]).join('')}</div>
+      <div class="doc-info">
+        <div class="doc-name">${d.name}</div>
+        <div class="doc-spec">${d.spec}</div>
+      </div>
+    </div>
+    <div class="doctor-card-body">
+      <div class="doc-meta">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        ${d.exp} experience
+      </div>
+      <div class="doc-meta">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        ${d.patients}+ patients
+      </div>
+      <div class="rating-row">
+        <div style="display:flex;align-items:center">
+          <div class="stars">${stars}</div>
+          <span class="rating-num">${d.rating}</span>
+        </div>
+        <span class="avail-badge ${d.avail?'open':'busy'}">${d.avail?'Available':'Busy'}</span>
+      </div>
+      <button class="book-btn" onclick="event.stopPropagation();openBooking(${d.id})">Book Appointment</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════
+// BOOKING MODAL
+// ═══════════════════════════════════════════════
+function openBooking(docId){
+  selectedDoctor = DOCTORS.find(d=>d.id===docId);
+  selectedTime = null;
+  if(!selectedDoctor) return;
+  // Doc mini card
+  document.getElementById('modal-doc-card').innerHTML = `
+    <div class="doc-avatar" style="background:${selectedDoctor.color};width:46px;height:46px;font-size:1.1rem">${selectedDoctor.name.split(' ').slice(1).map(n=>n[0]).join('')}</div>
+    <div>
+      <div class="mini-name">${selectedDoctor.name}</div>
+      <div class="mini-spec">${selectedDoctor.spec}</div>
+    </div>`;
+  // Pre-fill patient name
+  if(currentUser) document.getElementById('bk-patient').value = currentUser.fname+' '+(currentUser.lname||'');
+  // Set min date
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('bk-date').min = today;
+  document.getElementById('bk-date').value = today;
+  // Time slots
+  renderTimeSlots();
+  document.getElementById('booking-modal').classList.remove('hidden');
+}
+
+function renderTimeSlots(){
+  const grid = document.getElementById('time-grid');
+  grid.innerHTML = selectedDoctor.times.map(t=>`
+    <div class="time-chip" onclick="selectTime(this,'${t}')">${t}</div>
+  `).join('');
+}
+
+function selectTime(el,time){
+  document.querySelectorAll('.time-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTime = time;
+}
+
+function confirmBooking(){
+  const patient = document.getElementById('bk-patient').value.trim();
+  const phone = document.getElementById('bk-phone').value.trim();
+  const date = document.getElementById('bk-date').value;
+  const type = document.getElementById('bk-type').value;
+  const notes = document.getElementById('bk-notes').value.trim();
+  if(!patient) return showToast('Please enter patient name','error');
+  if(!date) return showToast('Please select a date','error');
+  if(!selectedTime) return showToast('Please select a time slot','error');
+  const appt = {
+    id: genId(),
+    userId: currentUser?.id,
+    docId: selectedDoctor.id,
+    docName: selectedDoctor.name,
+    docSpec: selectedDoctor.spec,
+    docColor: selectedDoctor.color,
+    patient, phone, date, time: selectedTime, type, notes,
+    status: 'pending',
+    bookedAt: new Date().toISOString()
+  };
+  const appts = getAppts();
+  appts.push(appt);
+  saveAppts(appts);
+  closeModal('booking-modal');
+  showToast('Appointment booked successfully!','success');
+  // Reset
+  selectedDoctor=null; selectedTime=null;
+  document.getElementById('bk-notes').value='';
+  document.getElementById('bk-phone').value='';
+}
+
+// ═══════════════════════════════════════════════
+// APPOINTMENTS VIEW
+// ═══════════════════════════════════════════════
+function renderAppointments(){
+  let appts = getAppts();
+  if(activeFilter!=='all') appts = appts.filter(a=>a.status===activeFilter);
+  appts = appts.reverse();
+  const wrap = document.getElementById('appt-table-wrap');
+  if(!appts.length){
+    wrap.innerHTML = `<div class="empty-state" style="padding:3rem"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><p>No appointments found.</p></div>`;
+    return;
+  }
+  wrap.innerHTML = buildApptTable(appts,true);
+}
+
+function buildApptTable(appts,showActions){
+  return `<table>
+    <thead><tr>
+      <th>Patient</th><th>Doctor</th><th>Date & Time</th><th>Type</th><th>Status</th>
+      ${showActions?'<th>Actions</th>':''}
+    </tr></thead>
+    <tbody>
+      ${appts.map(a=>{
+        const c = a.docColor||'#0d9488';
+        const initials = a.patient.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+        const bg = COLORS[Math.abs(a.patient.charCodeAt(0)-65)%COLORS.length];
+        return `<tr>
+          <td><div class="appt-patient">
+            <div class="appt-avatar" style="background:${bg}">${initials}</div>
+            <div><div class="appt-name">${a.patient}</div><div class="appt-id">${a.id}</div></div>
+          </div></td>
+          <td><div style="display:flex;align-items:center;gap:.5rem">
+            <div style="width:8px;height:8px;border-radius:50%;background:${c};flex-shrink:0"></div>
+            <div><div style="font-weight:600;color:var(--navy);font-size:.85rem">${a.docName}</div>
+            <div style="font-size:.75rem;color:var(--muted)">${a.docSpec}</div></div>
+          </div></td>
+          <td><div style="font-weight:600;font-size:.85rem">${formatDate(a.date)}</div><div style="font-size:.75rem;color:var(--muted)">${a.time}</div></td>
+          <td style="font-size:.82rem">${a.type}</td>
+          <td><span class="status-pill ${a.status}">${cap(a.status)}</span></td>
+          ${showActions?`<td><div style="display:flex;gap:.4rem">
+            ${a.status==='pending'?`<button class="btn-sm btn-teal" onclick="changeStatus('${a.id}','confirmed')">Confirm</button>`:''}
+            ${a.status!=='cancelled'&&a.status!=='completed'?`<button class="btn-sm btn-danger" onclick="cancelAppt('${a.id}')">Cancel</button>`:''}
+            ${a.status==='confirmed'?`<button class="btn-sm" style="background:#e0e7ff;color:#3730a3" onclick="changeStatus('${a.id}','completed')">Complete</button>`:''}
+          </div></td>`:''}
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table>`;
+}
+
+function filterAppts(status,el){
+  activeFilter=status;
+  document.querySelectorAll('#view-appointments .filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderAppointments();
+}
+
+function changeStatus(id,status){
+  const appts = getAppts();
+  const a = appts.find(x=>x.id===id);
+  if(a){ a.status=status; saveAppts(appts); renderAppointments(); showToast('Status updated to '+status,'success'); }
+}
+
+function cancelAppt(id){
+  cancelTarget=id;
+  document.getElementById('cancel-modal').classList.remove('hidden');
+}
+
+function executeCancelAppt(){
+  if(!cancelTarget) return;
+  changeStatus(cancelTarget,'cancelled');
+  closeModal('cancel-modal');
+  cancelTarget=null;
+  showToast('Appointment cancelled','error');
+}
+
+// ═══════════════════════════════════════════════
+// CALENDAR
+// ═══════════════════════════════════════════════
+function renderCalendar(){
+  buildMainCal();
+  renderCalDayAppts();
+}
+
+function buildCalGrid(d,mini){
+  const today = new Date();
+  const year = d.getFullYear(), month = d.getMonth();
+  const firstDay = new Date(year,month,1).getDay();
+  const daysInMonth = new Date(year,month+1,0).getDate();
+  const daysInPrev = new Date(year,month,0).getDate();
+  const appts = getAppts();
+  const apptDates = appts.map(a=>a.date);
+  let html = `<div class="cal-grid">`;
+  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>html+=`<div class="cal-day-label">${d}</div>`);
+  for(let i=0;i<firstDay;i++){
+    html+=`<div class="cal-day other-month">${daysInPrev-firstDay+1+i}</div>`;
+  }
+  for(let day=1;day<=daysInMonth;day++){
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const isToday = today.getDate()===day&&today.getMonth()===month&&today.getFullYear()===year;
+    const isSelected = calSelectedDate.getDate()===day&&calSelectedDate.getMonth()===month&&calSelectedDate.getFullYear()===year&&!mini;
+    const hasAppt = apptDates.includes(dateStr);
+    const cls = ['cal-day',isToday?'today':'',isSelected?'selected':'',hasAppt?'has-appt':''].filter(Boolean).join(' ');
+    html+=`<div class="${cls}" onclick="${mini?'':''} selectCalDay(${year},${month},${day})">${day}</div>`;
+  }
+  const remaining = 42-(firstDay+daysInMonth);
+  for(let i=1;i<=remaining;i++) html+=`<div class="cal-day other-month">${i}</div>`;
+  html+='</div>';
+  return html;
+}
+
+function buildMainCal(){
+  const el = document.getElementById('main-cal');
+  if(!el) return;
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-month-label').textContent = months[calDate.getMonth()]+' '+calDate.getFullYear();
+  el.innerHTML = buildCalGrid(calDate,false);
+}
+
+function calPrev(){ calDate.setMonth(calDate.getMonth()-1); buildMainCal(); }
+function calNext(){ calDate.setMonth(calDate.getMonth()+1); buildMainCal(); }
+
+function selectCalDay(y,m,d){
+  calSelectedDate = new Date(y,m,d);
+  buildMainCal();
+  renderCalDayAppts();
+}
+
+function renderCalDayAppts(){
+  const dateStr = calSelectedDate.toISOString().split('T')[0];
+  const label = calSelectedDate.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const el = document.getElementById('cal-day-appts');
+  const lbl = document.getElementById('cal-selected-label');
+  if(lbl) lbl.textContent = 'Appointments — '+label;
+  const appts = getAppts().filter(a=>a.date===dateStr);
+  if(!appts.length){
+    el.innerHTML = `<div class="empty-state"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><p>No appointments on this day</p></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="table-wrap">`+buildApptTable(appts,true)+'</div>';
+}
+
+// ═══════════════════════════════════════════════
+// PROFILE
+// ═══════════════════════════════════════════════
+function loadProfile(){
+  if(!currentUser) return;
+  const appts = getAppts();
+  document.getElementById('prof-total').textContent = appts.length;
+  document.getElementById('prof-confirmed').textContent = appts.filter(a=>a.status==='confirmed').length;
+  document.getElementById('prof-pending').textContent = appts.filter(a=>a.status==='pending').length;
+  document.getElementById('prof-cancelled').textContent = appts.filter(a=>a.status==='cancelled').length;
+}
+
+function saveProfile(){
+  if(!currentUser) return;
+  currentUser.fname = document.getElementById('pf-fname').value.trim();
+  currentUser.lname = document.getElementById('pf-lname').value.trim();
+  currentUser.email = document.getElementById('pf-email').value.trim();
+  currentUser.phone = document.getElementById('pf-phone').value.trim();
+  const users = getUsers();
+  const idx = users.findIndex(u=>u.id===currentUser.id);
+  if(idx>-1){ users[idx]={...users[idx],...currentUser}; saveUsers(users); }
+  updateUserUI();
+  showToast('Profile updated successfully!','success');
+}
+
+function changePassword(){
+  const oldPw = document.getElementById('pf-old-pw').value;
+  const newPw = document.getElementById('pf-new-pw').value;
+  if(!oldPw||!newPw) return showToast('Please fill in both fields','error');
+  if(newPw.length<6) return showToast('New password must be at least 6 characters','error');
+  if(currentUser.password!==oldPw) return showToast('Current password is incorrect','error');
+  currentUser.password=newPw;
+  const users=getUsers();
+  const idx=users.findIndex(u=>u.id===currentUser.id);
+  if(idx>-1){users[idx].password=newPw;saveUsers(users);}
+  document.getElementById('pf-old-pw').value='';
+  document.getElementById('pf-new-pw').value='';
+  showToast('Password changed successfully!','success');
+}
+
+// ═══════════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════════
+function closeModal(id){
+  document.getElementById(id).classList.add('hidden');
+}
+document.querySelectorAll('.modal-overlay').forEach(overlay=>{
+  overlay.addEventListener('click',function(e){ if(e.target===this) this.classList.add('hidden'); });
+});
+
+// ═══════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════
+function showToast(msg,type='info'){
+  const icons = {
+    info:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+    success:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+    error:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`
+  };
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = (icons[type]||'')+`<span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+
+// ═══════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════
+function formatDate(d){
+  if(!d) return '';
+  const [y,m,day] = d.split('-');
+  return new Date(y,m-1,day).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+function cap(s){ return s?s[0].toUpperCase()+s.slice(1):''; }
+
+// ═══════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════
+document.getElementById('page-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+checkSession();
+</script>
+</body>
+</html>
